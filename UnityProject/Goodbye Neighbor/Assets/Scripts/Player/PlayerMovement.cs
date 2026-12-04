@@ -3,27 +3,30 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    public CinemachineCamera playerCamera;
-    public float walkSpeed = 6f;
-    public float runSpeed = 12f;
-    public float jumpPower = 7f;
-    public float gravity = 10f;
-    public float lookSpeed = 2f;
-    public float lookYLimit = 45f;
-    public float defaultHeight = 2f;
-    public float crouchHeight = 1f;
-    public float crouchSpeed = 3f;
+    [SerializeField] CinemachineCamera playerCamera;
+    [SerializeField] CapsuleCollider playerCollider;
+    [SerializeField] float walkSpeed = 6f;
+    [SerializeField] float runSpeed = 12f;
+    [SerializeField] float jumpPower = 7f;
+    [SerializeField] float gravity = 10f;
+    [SerializeField] float lookSpeed = 2f;
+    [SerializeField] float lookYLimit = 45f;
+    [SerializeField] float defaultHeight = 2f;
+    [SerializeField] float crouchHeight = 1f;
+    [SerializeField] float crouchSpeed = 3f;
 
     private Vector3 moveDirection = Vector3.zero;
     private float rotationX = 0;
-    private CharacterController characterController;
+
+    [HideInInspector]
+    public CharacterController playerCharacterController;
 
     private bool canMove = true;
     private bool crouched = false;
 
     void Start()
     {
-        characterController = GetComponent<CharacterController>();
+        playerCharacterController = GetComponent<CharacterController>();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -39,7 +42,7 @@ public class PlayerMovement : MonoBehaviour
         float movementDirectionY = moveDirection.y;
         moveDirection = (forward * curSpeedX) + (right * curSpeedY);
 
-        if (Input.GetKey(KeyCode.Space) && canMove && characterController.isGrounded)
+        if (Input.GetKey(KeyCode.Space) && canMove && playerCharacterController.isGrounded)
         {
             moveDirection.y = jumpPower;
         }
@@ -48,7 +51,7 @@ public class PlayerMovement : MonoBehaviour
             moveDirection.y = movementDirectionY;
         }
 
-        if (!characterController.isGrounded)
+        if (!playerCharacterController.isGrounded)
         {
             moveDirection.y -= gravity * Time.deltaTime;
         }
@@ -58,20 +61,22 @@ public class PlayerMovement : MonoBehaviour
             if (crouched == false)
             {
                 crouched = true;
-                characterController.height = crouchHeight;
+                playerCollider.height = crouchHeight;
+                playerCharacterController.height = crouchHeight;
                 walkSpeed = crouchSpeed;
                 runSpeed = crouchSpeed;
             }
             else
             {
                 crouched = false;
-                characterController.height = defaultHeight;
-                walkSpeed = 6f;
-                runSpeed = 12f;
+                playerCollider.height = defaultHeight;
+                playerCharacterController.height = defaultHeight;
+                walkSpeed = 4f;
+                runSpeed = 7f;
             }
         }
 
-        characterController.Move(moveDirection * Time.deltaTime);
+        playerCharacterController.Move(moveDirection * Time.deltaTime);
 
         if (canMove)
         {

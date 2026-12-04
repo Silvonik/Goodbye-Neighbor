@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerInteraction : MonoBehaviour
@@ -6,11 +5,14 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField] float interactRange = 2.25f;
     [SerializeField] float pickupSpeed = 25f;
     [SerializeField] Transform dropPoint;
+    [SerializeField] Transform newDropPos;
+    [SerializeField] Transform newJumpDropPos;
     
     private bool holdingItem = false;
 
     private GameObject itemGO;
     private Rigidbody itemRB;
+
 
     [SerializeField] float longThrow = 4f;
     [SerializeField] float shortThrow = 2f;
@@ -18,6 +20,9 @@ public class PlayerInteraction : MonoBehaviour
 
     private bool isHoldingMouse;
     private float holdStartTime; 
+
+    public PlayerMovement playerScript;
+
 
     void Start()
     {
@@ -33,33 +38,30 @@ public class PlayerInteraction : MonoBehaviour
         {
             holdStartTime = Time.time;
             isHoldingMouse = true;
-            Debug.Log("pressDown");
         }
         if (Input.GetMouseButtonUp(1) && holdingItem == true && isHoldingMouse == true)
         {
             isHoldingMouse = false;
             float holdDuration = Time.time - holdStartTime;
-            Debug.Log(holdDuration);
 
             if (holdDuration >= minHoldTime)
             {
                 dropItem(longThrow);
-                Debug.Log("long");
             }
             else
             {
                 dropItem(shortThrow);
-                Debug.Log("short");
             }
         }
     }
 
     void LateUpdate()
     {
-        if (holdingItem == true && itemGO != null & itemRB != null){
+        if (holdingItem == true && itemGO != null && itemRB != null){
             itemGO.transform.rotation = Quaternion.Lerp(itemGO.transform.rotation, itemGO.GetComponent<Item>().holdPoint.rotation, Time.deltaTime * pickupSpeed);
             itemGO.transform.position = Vector3.Lerp(itemGO.transform.position, itemGO.GetComponent<Item>().holdPoint.position, Time.deltaTime * pickupSpeed); 
         }
+
     }
 
     void handleInteraction()
@@ -69,35 +71,77 @@ public class PlayerInteraction : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, interactRange))
         {
-            if (hit.collider.CompareTag("Interactable"))
+            if (hit.collider.CompareTag("Item"))
             {
-                if (Input.GetKeyDown(KeyCode.F) && hit.collider.GetComponent<Item>())
+                if (Input.GetKeyDown(KeyCode.F) && hit.collider.GetComponent<Item>() && !holdingItem)
                 {   
                     itemGO = hit.collider.gameObject;
                     itemRB = hit.rigidbody;
                     itemRB.transform.SetParent(hit.collider.GetComponent<Item>().holdPoint);
 
                     itemRB.isKinematic = true;
+                    itemGO.GetComponent<Collider>().isTrigger = true;
                     holdingItem = true;
                 }
+            }
 
+            if (hit.collider.CompareTag("Door"))
+            {
                 if (Input.GetKeyDown(KeyCode.E))
-                {
-                        
+                {   
+                    Door door = hit.collider.GetComponent<Door>();
+                    if (!door.doorBusy == true)
+                    {
+                        door.Interact();
+                    }
+
                 }
+
             }
         }
     }
 
-    void dropItem(float throwForce)
-    {
-        holdingItem = false;
-        itemRB.isKinematic = false;
-        itemRB.transform.SetParent(null);
-        itemGO.transform.rotation = dropPoint.rotation;
-        itemGO.transform.position = dropPoint.position;
 
-        Vector3 foward = Camera.main.transform.forward;
-        itemRB.AddForce(foward * throwForce, ForceMode.Impulse);
+
+    void dropItem(float throwForce)
+    {   
+        float pitch = Camera.main.transform.eulerAngles.x;
+
+        if (pitch >= 70 && pitch <= 90 && playerScript.playerCharacterController.isGrounded)
+        {
+            holdingItem = false;
+
+            itemGO.transform.rotation = newDropPos.rotation;
+            itemGO.transform.position = newDropPos.position;
+
+            itemRB.isKinematic = false;
+            itemGO.GetComponent<Collider>().isTrigger = false;
+            itemRB.transform.SetParent(null);
+
+        }
+        else if (pitch >= 70 && pitch <= 90 && !playerScript.playerCharacterController.isGrounded)
+        {
+            holdingItem = false;
+
+            itemGO.transform.rotation = newJumpDropPos.rotation;
+            itemGO.transform.position = newJumpDropPos.position;
+
+            itemRB.isKinematic = false;
+            itemGO.GetComponent<Collider>().isTrigger = false;
+            itemRB.transform.SetParent(null);
+        }
+        else
+        {
+            holdingItem = false;
+            itemRB.isKinematic = false;
+            itemGO.GetComponent<Collider>().isTrigger = false;
+            itemRB.transform.SetParent(null);
+
+            itemGO.transform.rotation = dropPoint.rotation;
+            itemGO.transform.position = dropPoint.position;
+            Vector3 foward = Camera.main.transform.forward;
+            itemRB.AddForce(foward * throwForce, ForceMode.Impulse);
+        }
+
     }
 }
