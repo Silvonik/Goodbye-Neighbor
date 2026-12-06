@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using UnityEngine;
 
 public class PlayerInteraction : MonoBehaviour
@@ -12,6 +13,8 @@ public class PlayerInteraction : MonoBehaviour
 
     private GameObject itemGO;
     private Rigidbody itemRB;
+    private string currentKeyColor;
+    private bool hasKey;
 
 
     [SerializeField] float longThrow = 4f;
@@ -31,7 +34,7 @@ public class PlayerInteraction : MonoBehaviour
 
 
     void Update()
-    {
+    {   
         handleInteraction();
 
         if (Input.GetMouseButtonDown(1) && holdingItem == true)
@@ -79,6 +82,14 @@ public class PlayerInteraction : MonoBehaviour
                     itemRB = hit.rigidbody;
                     itemRB.transform.SetParent(hit.collider.GetComponent<Item>().holdPoint);
 
+                    Item item = hit.collider.GetComponent<Item>();
+                    
+                    if (!string.IsNullOrEmpty(item.keyColor))
+                    {
+                        currentKeyColor = itemGO.GetComponent<Item>().keyColor;
+                        hasKey = true;
+                    }
+
                     itemRB.isKinematic = true;
                     itemGO.GetComponent<Collider>().isTrigger = true;
                     holdingItem = true;
@@ -92,11 +103,23 @@ public class PlayerInteraction : MonoBehaviour
                     Door door = hit.collider.GetComponent<Door>();
                     if (!door.doorBusy == true)
                     {
-                        door.Interact();
+                        if (string.IsNullOrEmpty(door.doorLockColor))
+                        {
+                            door.Interact();                            
+                        }
+                        else if (hasKey == true && door.doorLockColor == currentKeyColor)
+                        {
+                            door.Interact();
+
+                            hasKey = false;
+                            currentKeyColor = null;
+                            door.doorLockColor = null;
+                            Destroy(itemGO);
+                            holdingItem = false;
+                        }
                     }
 
                 }
-
             }
         }
     }
@@ -110,6 +133,8 @@ public class PlayerInteraction : MonoBehaviour
         if (pitch >= 70 && pitch <= 90 && playerScript.playerCharacterController.isGrounded)
         {
             holdingItem = false;
+            hasKey = false;
+            currentKeyColor = null;
 
             itemGO.transform.rotation = newDropPos.rotation;
             itemGO.transform.position = newDropPos.position;
@@ -122,6 +147,8 @@ public class PlayerInteraction : MonoBehaviour
         else if (pitch >= 70 && pitch <= 90 && !playerScript.playerCharacterController.isGrounded)
         {
             holdingItem = false;
+            hasKey = false;
+            currentKeyColor = null;
 
             itemGO.transform.rotation = newJumpDropPos.rotation;
             itemGO.transform.position = newJumpDropPos.position;
@@ -133,6 +160,9 @@ public class PlayerInteraction : MonoBehaviour
         else
         {
             holdingItem = false;
+            hasKey = false;
+            currentKeyColor = null;
+
             itemRB.isKinematic = false;
             itemGO.GetComponent<Collider>().isTrigger = false;
             itemRB.transform.SetParent(null);

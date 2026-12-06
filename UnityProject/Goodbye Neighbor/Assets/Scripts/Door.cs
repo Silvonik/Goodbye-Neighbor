@@ -8,6 +8,9 @@ public class Door : MonoBehaviour
     [HideInInspector]
     public bool doorBusy;
     private bool isOpen;
+    
+    
+    public string doorLockColor;
 
     public void Interact()
     {
