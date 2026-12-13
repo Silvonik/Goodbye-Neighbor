@@ -74,9 +74,9 @@ public class PlayerInteraction : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, interactRange))
         {
-            if (hit.collider.CompareTag("Item"))
+            if (Input.GetKeyDown(KeyCode.F))
             {
-                if (Input.GetKeyDown(KeyCode.F) && hit.collider.GetComponent<Item>() && !holdingItem)
+                if (hit.collider.CompareTag("Item") && hit.collider.GetComponent<Item>() && !holdingItem)
                 {   
                     itemGO = hit.collider.gameObject;
                     itemRB = hit.rigidbody;
@@ -96,9 +96,11 @@ public class PlayerInteraction : MonoBehaviour
                 }
             }
 
-            if (hit.collider.CompareTag("Door"))
+            
+            if (Input.GetKeyDown(KeyCode.E))
             {
-                if (Input.GetKeyDown(KeyCode.E))
+
+                if (hit.collider.CompareTag("Door"))
                 {   
                     Door door = hit.collider.GetComponent<Door>();
                     if (!door.doorBusy == true)
@@ -107,18 +109,28 @@ public class PlayerInteraction : MonoBehaviour
                         {
                             door.Interact();                            
                         }
-                        else if (hasKey == true && door.doorLockColor == currentKeyColor)
-                        {
-                            door.Interact();
+                    }
 
+                }
+            }
+
+            if (Input.GetMouseButton(0))
+            {
+                if (hit.collider.CompareTag("Door"))
+                {
+                    Door door = hit.collider.GetComponent<Door>();
+                    if (!door.doorBusy == true)
+                    {
+                        if (hasKey == true && door.doorLockColor == currentKeyColor && !string.IsNullOrEmpty(door.doorLockColor))
+                        {
                             hasKey = false;
                             currentKeyColor = null;
                             door.doorLockColor = null;
                             Destroy(itemGO);
                             holdingItem = false;
+                            door.physicalLock.isKinematic = false;
                         }
                     }
-
                 }
             }
         }

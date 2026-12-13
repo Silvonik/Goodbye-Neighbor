@@ -11,6 +11,7 @@ public class Door : MonoBehaviour
     
     
     public string doorLockColor;
+    public Rigidbody physicalLock;
 
     public void Interact()
     {
