@@ -124,10 +124,10 @@ public class PlayerInteraction : MonoBehaviour
                         if (hasKey == true && door.doorLockColor == currentKeyColor && !string.IsNullOrEmpty(door.doorLockColor))
                         {
                             hasKey = false;
-                            currentKeyColor = null;
+                            //currentKeyColor = null;
                             door.doorLockColor = null;
-                            Destroy(itemGO);
-                            holdingItem = false;
+                            //Destroy(itemGO);
+                            //holdingItem = false;
                             door.physicalLock.isKinematic = false;
                         }
                     }
