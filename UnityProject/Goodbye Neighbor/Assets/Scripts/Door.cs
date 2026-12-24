@@ -8,10 +8,15 @@ public class Door : MonoBehaviour
     [HideInInspector]
     public bool doorBusy;
     private bool isOpen;
+
     
-    
+    [Header("Key")]
     public string doorLockColor;
     public Rigidbody physicalLock;
+
+    [Header("KeyPad")]
+    public string doorPassword;
+    
 
     public void Interact()
     {
@@ -22,22 +27,16 @@ public class Door : MonoBehaviour
     {
         doorBusy = true;
 
-        if (!isOpen)
-        {
-            BoxCollider collider = gameObject.GetComponent<BoxCollider>();
-            collider.isTrigger = true;
-        }
+        BoxCollider collider = gameObject.GetComponent<BoxCollider>();
+        collider.isTrigger = true;
 
-        isOpen = !isOpen;
+        isOpen = !isOpen; 
         anim.SetBool("IsOpen", isOpen);
 
         yield return new WaitForSeconds(0.5f);
 
-        if (!isOpen)
-        {
-            BoxCollider collider = gameObject.GetComponent<BoxCollider>();
-            collider.isTrigger = false;
-        }
+
+        collider.isTrigger = false;
 
         doorBusy = false;
     }

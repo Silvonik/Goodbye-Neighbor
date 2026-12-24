@@ -37,10 +37,13 @@ public class PlayerMovement : MonoBehaviour
         Vector3 right = transform.TransformDirection(Vector3.right);
 
         bool isRunning = Input.GetKey(KeyCode.LeftShift);
-        float curSpeedX = canMove ? (isRunning ? runSpeed : walkSpeed) * Input.GetAxis("Vertical") : 0;
-        float curSpeedY = canMove ? (isRunning ? runSpeed : walkSpeed) * Input.GetAxis("Horizontal") : 0;
+
         float movementDirectionY = moveDirection.y;
-        moveDirection = (forward * curSpeedX) + (right * curSpeedY);
+        Vector3 horizontalMovement = (forward * Input.GetAxis("Vertical")) + (right * Input.GetAxis("Horizontal"));
+        horizontalMovement = Vector3.ClampMagnitude(horizontalMovement, 1f);
+        float currentSpeed = isRunning ? runSpeed : walkSpeed;
+
+        moveDirection = canMove ? horizontalMovement * currentSpeed : Vector3.zero;
 
         if (Input.GetKey(KeyCode.Space) && canMove && playerCharacterController.isGrounded)
         {
@@ -71,8 +74,8 @@ public class PlayerMovement : MonoBehaviour
                 crouched = false;
                 playerCollider.height = defaultHeight;
                 playerCharacterController.height = defaultHeight;
-                walkSpeed = 4f;
-                runSpeed = 7f;
+                walkSpeed = 3f;
+                runSpeed = 5.5f;
             }
         }
 
